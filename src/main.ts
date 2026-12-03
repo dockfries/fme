@@ -95,7 +95,7 @@ GameMode.onExit(({ next }) => {
 });
 
 PlayerEvent.onConnect(({ player, next }) => {
-  player.charset = GLOBAL_CHARSET;
+  player.inputCharset = player.outputCharset = GLOBAL_CHARSET;
 
   player.cancelSelectTextDraw();
 
