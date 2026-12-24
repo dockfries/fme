@@ -66,7 +66,7 @@ export function hook_DestroyVehicle(vehicleId: number) {
         const editVehicleId = g_SelectVehListData.get(p.id).rowId[editRow];
 
         if (vehicleId === editVehicleId) {
-          g_SelectVehListData.get(p.id).rowId[editRow] = INVALID_ROW;
+          g_SelectVehListData.get(p.id).editRow = INVALID_ROW;
         }
       }
 
