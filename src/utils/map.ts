@@ -4,6 +4,22 @@ export function getMapFilePath(mapName: string) {
   return path.resolve(`scriptfiles/maps/${mapName}.map`);
 }
 
+export function isValidMapName(mapName: string) {
+  if (
+    mapName.length === 0 ||
+    mapName !== mapName.trim() ||
+    mapName === "." ||
+    mapName === ".." ||
+    /[<>:"/\\|?*]/.test(mapName)
+  ) {
+    return false;
+  }
+  for (let i = 0; i < mapName.length; i++) {
+    if (mapName.charCodeAt(i) < 0x20) return false;
+  }
+  return true;
+}
+
 export interface ParseResult {
   varName: string | null;
   funcName: string | null;

@@ -3,7 +3,7 @@ import { INVALID_MAP_ID, MAX_OBJECT_INDEX, RGBA_RED, RGBA_WHITE } from "@/consta
 import { DIALOG_ID } from "@/dialog";
 import { createMapID, getMapID, getMapName } from "@/mapDB";
 import { g_MapVar } from "@/mapLoaded";
-import { getMapFilePath } from "@/utils/map";
+import { getMapFilePath, isValidMapName } from "@/utils/map";
 import {
   Actor,
   Dialog,
@@ -42,6 +42,11 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
   switch (dialogId) {
     case DIALOG_ID.MAP_SAVE_AS: {
       if (!response) {
+        return 1;
+      }
+      if (!isValidMapName(inputText)) {
+        player.sendClientMessage(RGBA_RED, "ERROR: You entered an invalid map name!");
+        showMapSaveDialog(player, dialogId);
         return 1;
       }
 
@@ -172,7 +177,8 @@ export function saveMap(
 ) {
   const g_FilePathString = getMapFilePath(mapName);
 
-  const ws = fs.createWriteStream(g_FilePathString, { flags: "w" });
+  const chunks: string[] = [];
+  const ws = { write: (chunk: string) => chunks.push(chunk) };
 
   const slotObjectId: number[] = [];
   const objectIdSlot: Record<number, number> = {};
@@ -249,13 +255,11 @@ export function saveMap(
           const textureId = g_ObjectData.get(objId - 1).matIndexTexture[materialIndex];
           const { modelId, txd, name } = getTextureData(textureId);
 
-          const matIndexColor = g_ObjectData
-            .get(objId - 1)
-            .matIndexColor[materialIndex].toString(16)
-            .padStart(8, "0");
+          const matIndexColor = g_ObjectData.get(objId - 1).matIndexColor[materialIndex] >>> 0;
+          const matIndexColorHex = matIndexColor.toString(16).padStart(8, "0");
           const writeString =
             `SetObjectMaterial(g_Object[${o}], ${materialIndex}, ${modelId}, ` +
-            `"${txd}", "${name}", 0x${matIndexColor});\r\n`;
+            `"${txd}", "${name}", 0x${matIndexColorHex});\r\n`;
           ws.write(writeString);
           break;
         }
@@ -266,14 +270,11 @@ export function saveMap(
             g_ObjectData.get(objId - 1).matIndexSize[materialIndex],
           );
 
-          const matIndexFontColor = g_ObjectData
-            .get(objId - 1)
-            .matIndexFontColor[materialIndex].toString(16)
-            .padStart(8, "0");
-          const matIndexColor = g_ObjectData
-            .get(objId - 1)
-            .matIndexColor[materialIndex].toString(16)
-            .padStart(8, "0");
+          const matIndexFontColor =
+            g_ObjectData.get(objId - 1).matIndexFontColor[materialIndex] >>> 0;
+          const matIndexFontColorHex = matIndexFontColor.toString(16).padStart(8, "0");
+          const matIndexColor = g_ObjectData.get(objId - 1).matIndexColor[materialIndex] >>> 0;
+          const matIndexColorHex = matIndexColor.toString(16).padStart(8, "0");
           const matIndexAlign = g_ObjectData.get(objId - 1).matIndexAlignment[materialIndex];
 
           const writeString =
@@ -281,7 +282,7 @@ export function saveMap(
             `${materialIndex}, ${g_MaterialSizeString}, "${g_FontString}", ` +
             `${g_ObjectData.get(objId - 1).matIndexFontSize[materialIndex]}, ` +
             `${g_ObjectData.get(objId - 1).matIndexIsBold[materialIndex]}` +
-            `, 0x${matIndexFontColor}, 0x${matIndexColor}, ` +
+            `, 0x${matIndexFontColorHex}, 0x${matIndexColorHex}, ` +
             `${matIndexAlign});\r\n`;
           ws.write(writeString);
           break;
@@ -313,12 +314,11 @@ export function saveMap(
         const writeString = `AddVehicleComponent(g_Vehicle[${v}], ${componentId});//${g_ModelString}\r\n`;
         ws.write(writeString);
       }
-
-      const paintJobId = g_VehicleData.get(vehicleId - 1).paintJob;
-      if (paintJobId !== INVALID_PAINTJOB_ID) {
-        const writeString = `ChangeVehiclePaintjob(g_Vehicle[${v}], ${paintJobId});\r\n`;
-        ws.write(writeString);
-      }
+    }
+    const paintJobId = g_VehicleData.get(vehicleId - 1).paintJob;
+    if (paintJobId !== INVALID_PAINTJOB_ID) {
+      const writeString = `ChangeVehiclePaintjob(g_Vehicle[${v}], ${paintJobId});\r\n`;
+      ws.write(writeString);
     }
   }
 
@@ -414,9 +414,9 @@ export function saveMap(
       const g_BoneString = getBoneName(g_PlayerAttachData.get(player.id)[index].bone);
 
       const color1_ = g_PlayerAttachData.get(player.id)[index].color1;
-      const color1 = color1_.toFixed(16).padStart(8, "0");
+      const color1 = (color1_ >>> 0).toString(16).padStart(8, "0");
       const color2_ = g_PlayerAttachData.get(player.id)[index].color2;
-      const color2 = color2_.toFixed(16).padStart(8, "0");
+      const color2 = (color2_ >>> 0).toString(16).padStart(8, "0");
       const writeString =
         `SetPlayerAttachedObject(playerid, ${index}` +
         `, ${g_PlayerAttachData.get(player.id)[index].model}` +
@@ -485,6 +485,13 @@ export function saveMap(
   const vehiclesSaved = slotVehicleId.length;
   const pickupsSaved = slotPickupId.length;
   const actorsSaved = slotActorId.length;
+  let saveSuccess = false;
+  try {
+    fs.writeFileSync(g_FilePathString, chunks.join(""));
+    saveSuccess = true;
+  } catch {
+    saveSuccess = false;
+  }
 
   return {
     objectsSaved,
@@ -493,6 +500,6 @@ export function saveMap(
     actorsSaved,
     attachmentsSaved,
     buildingsSaved,
-    saveSuccess: true,
+    saveSuccess,
   };
 }

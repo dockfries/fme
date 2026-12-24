@@ -4,7 +4,7 @@ import { INVALID_MAP_ID, RGBA_RED, RGBA_WHITE } from "@/constants";
 import { DIALOG_ID } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { createMapID, getMapID } from "@/mapDB";
-import { getMapFilePath, mapLoad_parseLine } from "@/utils/map";
+import { getMapFilePath, isValidMapName, mapLoad_parseLine } from "@/utils/map";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
   Actor,
@@ -83,6 +83,11 @@ async function onDialogResponse(player: Player, res: IDialogResCommon, dialogId:
 
       if (!inputText.trim().length) {
         player.sendClientMessage(RGBA_RED, "ERROR: You did not enter anything into the textfield!");
+        showMapLoadDialog(player, dialogId);
+        return 1;
+      }
+      if (!isValidMapName(inputText)) {
+        player.sendClientMessage(RGBA_RED, "ERROR: You entered an invalid map name!");
         showMapLoadDialog(player, dialogId);
         return 1;
       }
@@ -319,7 +324,7 @@ export async function mapLoad(
         object.create();
 
         const objectId = object.id;
-        g_ObjectData.get(objectId).comment = comment || "";
+        g_ObjectData.get(objectId - 1).comment = comment || "";
 
         if (varName) {
           mapLoad_CreateVarName(objectId, ID_TYPE.OBJECT, varName);
@@ -559,7 +564,7 @@ export async function mapLoad(
         continue;
       }
 
-      g_VehicleData.get(vehicleId).paintJob = _paintJobId;
+      g_VehicleData.get(vehicleId - 1).paintJob = _paintJobId;
       const veh = Vehicle.getInstance(vehicleId);
       veh?.changePaintjob(_paintJobId as 0 | 1 | 2);
     } else if (funcName === "AttachObjectToObject") {

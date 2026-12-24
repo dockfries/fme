@@ -209,7 +209,7 @@ function h_SetPlayerObjectMaterial(
     textureName,
     materialColor,
   );
-  if (ObjectMp.isValid(objectId, playerId)) {
+  if (ret) {
     g_ObjectData.get(objectId - 1).matIndexModCount++;
   }
   return ret;
@@ -283,7 +283,7 @@ function h_SetPlayerObjectMaterialText(
     backColor,
     textAlignment,
   );
-  if (ObjectMp.isValid(objectId, playerId)) {
+  if (ret) {
     g_ObjectData.get(objectId - 1).matIndexModCount++;
   }
   return ret;
