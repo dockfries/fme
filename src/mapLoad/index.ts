@@ -480,7 +480,8 @@ export async function mapLoad(
       g_ObjectData.get(objectId - 1).matIndexSize[_matIndex] = matSizeInt;
       g_ObjectFont.get(objectId - 1)[_matIndex] = font;
       g_ObjectData.get(objectId - 1).matIndexFontSize[_matIndex] = _fontSize;
-      g_ObjectData.get(objectId - 1).matIndexIsBold[_matIndex] = Boolean(+isBold);
+      g_ObjectData.get(objectId - 1).matIndexIsBold[_matIndex] =
+        isBold.toLowerCase() === "true" || Boolean(+isBold);
       g_ObjectData.get(objectId - 1).matIndexFontColor[_matIndex] = +fontColor;
       g_ObjectData.get(objectId - 1).matIndexColor[_matIndex] = +backColor;
       g_ObjectData.get(objectId - 1).matIndexAlignment[_matIndex] = +alignment;
@@ -704,10 +705,10 @@ export async function mapLoad(
 
       g_ActorData.get(actorId).animIndex = animIndex;
       g_ActorData.get(actorId).animDelta = +delta;
-      g_ActorData.get(actorId).animLoop = Boolean(+loop);
-      g_ActorData.get(actorId).animLockX = Boolean(+lockX);
-      g_ActorData.get(actorId).animLockY = Boolean(+lockY);
-      g_ActorData.get(actorId).animFreeze = Boolean(+freeze);
+      g_ActorData.get(actorId).animLoop = loop.toLowerCase() === "true" || Boolean(+loop);
+      g_ActorData.get(actorId).animLockX = lockX.toLowerCase() === "true" || Boolean(+lockX);
+      g_ActorData.get(actorId).animLockY = lockY.toLowerCase() === "true" || Boolean(+lockY);
+      g_ActorData.get(actorId).animFreeze = freeze.toLowerCase() === "true" || Boolean(+freeze);
       g_ActorData.get(actorId).animTime = +time;
 
       const actor = Actor.getInstance(actorId);

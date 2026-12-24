@@ -293,7 +293,7 @@ export function findTextureCategories(
     g_QueryString =
       "\
             SELECT categoryid, \
-            (SELECT COUNT(*) FROM texture_category_data WHERE categoryid LIKE ? OR name LIKE ?) \
+            (SELECT COUNT(*) FROM texture_category_data WHERE categoryid LIKE ? OR name LIKE ?) AS max_rowcount \
             FROM texture_category_data \
             WHERE categoryid LIKE ? OR name LIKE ? \
             LIMIT ? OFFSET ?";

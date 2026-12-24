@@ -630,6 +630,7 @@ export function applyPlayerAttachData(player: Player, index: number) {
     return 1;
   }
 
+  player.removeAttachedObject(index);
   player.setAttachedObject(
     index,
     g_PlayerAttachData.get(player.id)[index].model,

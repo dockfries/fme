@@ -124,7 +124,7 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
 
       let page = +inputText;
 
-      if (!inputText.trim().length || Number.isNaN(page)) {
+      if (!inputText.trim().length || !Number.isInteger(page)) {
         player.sendClientMessage(RGBA_RED, "ERROR: You did not enter a valid page number!");
         showAnimationListDialog(player, dialogId);
         return 1;

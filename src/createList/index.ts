@@ -197,7 +197,7 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
 
       let page = +inputText;
 
-      if (!inputText.trim().length || Number.isNaN(page)) {
+      if (!inputText.trim().length || !Number.isInteger(page)) {
         player.sendClientMessage(RGBA_RED, "ERROR: You did not enter a valid page number!");
         showCreateListDialog(player, dialogId);
         return 1;
@@ -491,6 +491,7 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
             color: [vehCol1, vehCol2],
             respawnDelay: -1,
           });
+          veh.create();
           g_PlayerData.get(player.id).editId = veh.id;
 
           if (g_PlayerData.get(player.id).editId !== InvalidEnum.VEHICLE_ID) {

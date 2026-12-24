@@ -46,7 +46,7 @@ import {
 } from "@infernus/core";
 
 export const INVALID_PAINTJOB_ID = 3;
-export const MAX_COMPONENT_SLOTS = 14;
+export const MAX_COMPONENT_SLOTS = 16;
 
 export interface IVehicleData {
   memoryX: number;

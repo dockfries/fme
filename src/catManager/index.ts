@@ -363,7 +363,7 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
 
       if (
         !inputText.trim().length ||
-        Number.isNaN(page) ||
+        !Number.isInteger(page) ||
         page - 1 < MIN_CAT_MANAGER_PAGE ||
         page - 1 > maxPage
       ) {

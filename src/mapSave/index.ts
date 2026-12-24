@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { INVALID_MAP_ID, MAX_OBJECT_INDEX, RGBA_RED, RGBA_WHITE } from "@/constants";
 import { DIALOG_ID } from "@/dialog";
 import { createMapID, getMapID, getMapName } from "@/mapDB";
-import { g_MapVar } from "@/mapLoaded";
+import { g_MapVar, refreshMapLoadedTextDraw } from "@/mapLoaded";
 import { getMapFilePath, isValidMapName } from "@/utils/map";
 import {
   Actor,
@@ -69,6 +69,8 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
       if (getMapID(inputText) == INVALID_MAP_ID) {
         createMapID(inputText);
       }
+      g_MapVar.loadedID = getMapID(inputText);
+      refreshMapLoadedTextDraw();
 
       let g_ClientMessage = `[${player.id}] ${
         player.getName().name
@@ -281,7 +283,7 @@ export function saveMap(
             `SetObjectMaterialText(g_Object[${o}], "${g_ObjectTextString}", ` +
             `${materialIndex}, ${g_MaterialSizeString}, "${g_FontString}", ` +
             `${g_ObjectData.get(objId - 1).matIndexFontSize[materialIndex]}, ` +
-            `${g_ObjectData.get(objId - 1).matIndexIsBold[materialIndex]}` +
+            `${Number(g_ObjectData.get(objId - 1).matIndexIsBold[materialIndex])}` +
             `, 0x${matIndexFontColorHex}, 0x${matIndexColorHex}, ` +
             `${matIndexAlign});\r\n`;
           ws.write(writeString);
@@ -307,7 +309,7 @@ export function saveMap(
       `, -1); //${g_CommentString}\r\n`;
     ws.write(writeString);
 
-    for (let slot = 0; slot < 14; slot++) {
+    for (let slot = 0; slot < 16; slot++) {
       const componentId = vehicle.getComponentInSlot(slot);
       if (componentId) {
         const g_ModelString = getModelName(componentId).name;
@@ -355,9 +357,9 @@ export function saveMap(
       const writeString =
         `ApplyActorAnimation(g_Actor[${a}], "${animLib}", "${animName}"` +
         `, ${g_ActorData.get(actorId).animDelta.toFixed(4)}` +
-        `, ${g_ActorData.get(actorId).animLoop}, ` +
-        `${g_ActorData.get(actorId).animLockX}, ${g_ActorData.get(actorId).animLockY}, ` +
-        `${g_ActorData.get(actorId).animFreeze}, ` +
+        `, ${Number(g_ActorData.get(actorId).animLoop)}, ` +
+        `${Number(g_ActorData.get(actorId).animLockX)}, ${Number(g_ActorData.get(actorId).animLockY)}, ` +
+        `${Number(g_ActorData.get(actorId).animFreeze)}, ` +
         `${g_ActorData.get(actorId).animTime});\r\n`;
       ws.write(writeString);
     }
