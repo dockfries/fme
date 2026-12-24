@@ -8,7 +8,7 @@ import {
 } from "@/category";
 import { defaultCategorySelectData, loadCategorySelectData, showCategorySelect } from "@/catSelect";
 import { INVALID_MODEL_ID, INVALID_ROW, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { getModelSphere, getModelName, findModels } from "@/model";
 import { g_ModelViewData, applyModelViewModel, showModelView, hideModelView } from "@/modelView";
@@ -29,7 +29,6 @@ import { showVehicleDialog } from "@/vehicle";
 import { findVehicleModels, getVehicleModelName, isValidVehicleModel } from "@/vehModel";
 import {
   Actor,
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -1470,13 +1469,13 @@ export async function showCreateListDialog(player: Player, dialogId: number) {
       const _pageMax = getCreateListMaxPage(player) + 1;
 
       const g_DialogInfo = `Page: ${_page} / ${_pageMax}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1492,13 +1491,13 @@ export async function showCreateListDialog(player: Player, dialogId: number) {
       } else {
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

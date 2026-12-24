@@ -1,5 +1,5 @@
 import { INVALID_ROW, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { findFonts, g_FontCache, getFontName, INVALID_FONT_ID } from "@/font";
 import { ID_TYPE } from "@/idType";
 import { MATERIAL_INDEX_TYPE } from "@/matIndexType";
@@ -16,7 +16,6 @@ import { g_PlayerData, getPlayerEditObject } from "@/player";
 import { hidePlayerTextDrawMode, TD_MODE } from "@/tdMode";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -632,13 +631,13 @@ export async function showFontListDialog(player: Player, dialogId: number) {
       const _page = g_FontListData.get(player.id).page + 1;
       const _pageMax = g_FontListData.get(player.id).maxPage + 1;
       g_DialogInfo = `Page: ${_page} / ${_pageMax}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Font List: Page",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Back",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -649,13 +648,13 @@ export async function showFontListDialog(player: Player, dialogId: number) {
       } else {
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Font List: Search",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Back",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

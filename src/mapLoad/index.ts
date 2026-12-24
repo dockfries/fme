@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import readline from "node:readline";
 import { INVALID_MAP_ID, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { createMapID, getMapID } from "@/mapDB";
 import {
@@ -14,7 +14,6 @@ import {
 import { SafetyMap } from "@/utils/safetyMap";
 import {
   Actor,
-  Dialog,
   DialogStylesEnum,
   IDialogResCommon,
   InvalidEnum,
@@ -144,13 +143,13 @@ async function onDialogResponse(player: Player, res: IDialogResCommon, dialogId:
 export async function showMapLoadDialog(player: Player, dialogId: number) {
   switch (dialogId) {
     case DIALOG_ID.MAP_LOAD: {
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Load Map",
         info: "Enter the name of the map you would like to load:",
         button1: "Load",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

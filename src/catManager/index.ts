@@ -27,7 +27,7 @@ import {
 } from "@/category";
 import { defaultCategorySelectData, loadCategorySelectData, showCategorySelect } from "@/catSelect";
 import { INVALID_MODEL_ID, INVALID_ROW, RGBA_GREEN, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { getModelName, findModels } from "@/model";
 import { g_ModelViewData, applyModelViewModel, showModelView, hideModelView } from "@/modelView";
 import { g_PlayerData } from "@/player";
@@ -38,7 +38,6 @@ import { destroyTextureView, refreshTextureView } from "@/textureView";
 import { SafetyMap } from "@/utils/safetyMap";
 import { getVehicleModelName, findVehicleModels } from "@/vehModel";
 import {
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -287,11 +286,16 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
 
         setCategoryManagerPage(player, CAT_MANAGER_WINDOW_CAT, MIN_CAT_MANAGER_PAGE);
         g_CatManagerData.get(player.id).category = INVALID_CATEGORY_ID;
+        g_CatManagerData.get(player.id).selectWindow = CAT_MANAGER_WINDOW_ALL;
         loadCategoryManagerRowData(player, CAT_MANAGER_WINDOW_CAT);
 
         applyCategoryManagerPage(player, CAT_MANAGER_WINDOW_CAT);
         applyCategoryManagerCatName(player);
         applyCategoryManagerRowData(player, CAT_MANAGER_WINDOW_CAT);
+        for (let row = 0; row < MAX_CAT_MANAGER_ROWS; row++) {
+          applyCategoryManagerRowColor(player, CAT_MANAGER_WINDOW_ALL, row);
+          applyCategoryManagerRowColor(player, CAT_MANAGER_WINDOW_CAT, row);
+        }
       } else {
         player.sendClientMessage(RGBA_RED, "ERROR: This category could not be removed!");
         showCategoryManagerDialog(player, dialogId);
@@ -666,6 +670,12 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
 
       if (bindSuccess) {
         loadCategoryManagerRowData(player, CAT_MANAGER_WINDOW_CAT);
+        const data = g_CatManagerData.get(player.id);
+        if (data.pageCat > data.maxPageCat) {
+          data.pageCat = data.maxPageCat;
+          loadCategoryManagerRowData(player, CAT_MANAGER_WINDOW_CAT);
+        }
+        applyCategoryManagerPage(player, CAT_MANAGER_WINDOW_CAT);
         applyCategoryManagerRowData(player, CAT_MANAGER_WINDOW_CAT);
       } else {
         const g_ClientMessage = `ERROR: This item could not be ${
@@ -1923,13 +1933,13 @@ export async function showCategoryManagerDialog(player: Player, dialogId: number
     case DIALOG_ID.CATMANAGER_CAT_CREATE: {
       const g_DialogCaption = "Category Manager: Create Category";
       const g_DialogInfo = "Enter the name for the new category.";
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Create",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1940,13 +1950,13 @@ export async function showCategoryManagerDialog(player: Player, dialogId: number
       }
       const g_DialogCaption = "Category Manager: Destroy Category";
       const g_DialogInfo = `Type & enter '${CAT_MANAGER_DELETE_CODE}' to delete this category.`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Destroy",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1957,13 +1967,13 @@ export async function showCategoryManagerDialog(player: Player, dialogId: number
       }
       const g_DialogCaption = "Category Manager: Rename Category";
       const g_DialogInfo = "Please enter a new name for the category.";
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Rename",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1978,13 +1988,13 @@ export async function showCategoryManagerDialog(player: Player, dialogId: number
       const g_DialogCaption = "Category Manager: Page";
       const g_DialogInfo = `Page: ${_page} / ${_pageMax}`;
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -2002,13 +2012,13 @@ export async function showCategoryManagerDialog(player: Player, dialogId: number
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
       const g_DialogCaption = "Category Manager: Search";
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

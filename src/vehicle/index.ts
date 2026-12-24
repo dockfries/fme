@@ -7,7 +7,7 @@ import {
   RGBA_RED,
   SELECT_TD_COLOR,
 } from "@/constants";
-import { DIALOG_ID, DIALOG_LISTITEM_VEHICLE } from "@/dialog";
+import { DIALOG_ID, DIALOG_LISTITEM_VEHICLE, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import {
   getModShopName,
@@ -30,7 +30,6 @@ import { SafetyMap } from "@/utils/safetyMap";
 import { getVehicleColorRGB } from "@/vehColor";
 import { g_VehModelNameCache, getVehicleModelCacheIndex, getVehicleModelName } from "@/vehModel";
 import {
-  Dialog,
   DialogStylesEnum,
   EditResponseTypesEnum,
   GameMode,
@@ -576,13 +575,13 @@ export async function showVehicleDialog(player: Player, dialogId: number) {
           }
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: "Vehicle",
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -602,13 +601,13 @@ export async function showVehicleDialog(player: Player, dialogId: number) {
       g_DialogInfo += `z\t${z}\n`;
       g_DialogInfo += `a\t${a}\n`;
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Vehicle Coordinates",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -620,13 +619,13 @@ export async function showVehicleDialog(player: Player, dialogId: number) {
 
       const g_CommentString = g_VehicleData.get(vehicleId - 1).comment;
       const g_DialogInfo = `Current Comment: ${g_CommentString}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Vehicle Comment",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

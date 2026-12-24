@@ -1,5 +1,5 @@
 import { INVALID_COLOR_ID, INVALID_ROW, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { MATERIAL_INDEX_TYPE } from "@/matIndexType";
 import { findModelColors, getModelColorName, getModelColorRGB } from "@/modelColor";
 import {
@@ -28,7 +28,6 @@ import { SafetyMap } from "@/utils/safetyMap";
 import { findVehicleColors, getVehicleColorRGB, getVehicleColorName } from "@/vehColor";
 import { g_VehicleData, showVehicleDialog } from "@/vehicle";
 import {
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -1403,13 +1402,13 @@ export async function showColorListDialog(player: Player, dialogId: number) {
       const _page = getColorListPage(player) + 1;
       const _pageMax = getColorListMaxPage(player) + 1;
       g_DialogInfo = `Page: ${_page} / ${_pageMax}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Color List: Page",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Back",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1420,13 +1419,13 @@ export async function showColorListDialog(player: Player, dialogId: number) {
       } else {
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Color List: Search",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Back",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

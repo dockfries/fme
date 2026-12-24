@@ -1,12 +1,11 @@
 import { BUILDING_DATA_SIZE, g_BuildingData } from "@/building";
 import { INVALID_MAP_ID, RGBA_ORANGE, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { g_MapVar, refreshMapLoadedTextDraw } from "@/mapLoaded";
 import { defaultPlayerAttachData, g_PlayerAttachData, MAX_PLAYERATTACH_INDEX } from "@/pAttach";
 import { g_PickupData } from "@/pickup";
 import {
   Actor,
-  Dialog,
   DialogStylesEnum,
   IDialogResCommon,
   InvalidEnum,
@@ -74,13 +73,13 @@ export async function showMapNewDialog(player: Player, dialogId: number) {
   switch (dialogId) {
     case DIALOG_ID.MAP_NEW: {
       const g_DialogInfo = `Type & Enter "${NEWMAP_COMMAND}" to create a new map.`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "New Map",
         info: g_DialogInfo,
         button1: "Confirm",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

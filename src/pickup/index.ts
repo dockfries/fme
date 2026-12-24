@@ -1,7 +1,7 @@
 import { g_CamModeData } from "@/camMode";
 import { destroyClickDragObject, refreshClickDragObject } from "@/clickDragObj";
 import { INVALID_ARRAY_INDEX, INVALID_MODEL_ID, RGBA_ORANGE, RGBA_RED } from "@/constants";
-import { DIALOG_ID, DIALOG_LISTITEM_PICKUP } from "@/dialog";
+import { DIALOG_ID, DIALOG_LISTITEM_PICKUP, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { g_ModelCache, getModelCacheIndex, getModelName } from "@/model";
 import { g_PlayerData, getPlayerEditPickup } from "@/player";
@@ -9,7 +9,6 @@ import { applySelectListRowData, g_SelectPickListData, MAX_SELECT_LIST_ROWS } fr
 import { TD_MODE } from "@/tdMode";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
-  Dialog,
   DialogStylesEnum,
   EditResponseTypesEnum,
   GameMode,
@@ -316,13 +315,13 @@ export async function showPickupDialog(player: Player, dialogId: number) {
           }
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: "Pickup",
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -339,13 +338,13 @@ export async function showPickupDialog(player: Player, dialogId: number) {
       g_DialogInfo += g_DialogInfoRow;
       g_DialogInfoRow = `z\t${g_PickupData.get(pickupId).z}\n`;
       g_DialogInfo += g_DialogInfoRow;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Pickup Coordinates",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -357,13 +356,13 @@ export async function showPickupDialog(player: Player, dialogId: number) {
 
       const g_CommentString = g_PickupData.get(pickupId).comment;
       const g_DialogInfo = `Current Comment: ${g_CommentString}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Pickup Comment",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

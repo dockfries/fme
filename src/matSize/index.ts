@@ -21,7 +21,7 @@ export const g_MaterialSizeName = [
 export function getMaterialSizeName(materialSize: number) {
   const index = materialSize / 10 - 1;
 
-  if (index >= 0 && index < MAX_MATERIAL_SIZES) {
+  if (Number.isInteger(index) && index >= 0 && index < MAX_MATERIAL_SIZES) {
     return g_MaterialSizeName[index];
   } else {
     return `Unknown Material Size (${materialSize})`;
@@ -29,8 +29,13 @@ export function getMaterialSizeName(materialSize: number) {
 }
 
 export function getMaterialSize(search: string) {
-  if (!Number.isNaN(+search)) {
-    return +search;
+  const trimmed = search.trim();
+  const numeric = Number(trimmed);
+  if (trimmed.length > 0 && Number.isFinite(numeric)) {
+    if (Number.isInteger(numeric) && numeric % 10 === 0 && numeric >= 10 && numeric <= 140) {
+      return numeric;
+    }
+    return INVALID_MATERIAL_SIZE;
   }
 
   for (let i = 0; i < MAX_MATERIAL_SIZES; i++) {

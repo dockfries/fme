@@ -11,16 +11,18 @@ export function destroyMapID(mapId: number) {
   g_MapDB.prepare(g_QueryString).run(mapId);
 }
 
+function normalizeMapName(mapName: string) {
+  return mapName.normalize("NFC").toLowerCase();
+}
+
 export function getMapID(mapName: string) {
-  let mapId = INVALID_MAP_ID;
-  const g_QueryString = "SELECT mapid FROM maps WHERE lower(name) = ?";
-  const g_DBResult = g_MapDB.prepare(g_QueryString).get(mapName.toLowerCase()) as
-    | { mapid: number }
-    | undefined;
-  if (g_DBResult) {
-    mapId = g_DBResult.mapid;
-  }
-  return mapId;
+  const target = normalizeMapName(mapName);
+  const rows = g_MapDB.prepare("SELECT mapid, name FROM maps").all() as {
+    mapid: number;
+    name: string;
+  }[];
+  const row = rows.find((row) => normalizeMapName(row.name) === target);
+  return row ? row.mapid : INVALID_MAP_ID;
 }
 
 export function getMapName(mapId: number) {

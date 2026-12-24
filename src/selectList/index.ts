@@ -1,7 +1,7 @@
 import { findActors, g_ActorData, showActorDialog } from "@/actor";
 import { g_CamModeData } from "@/camMode";
 import { INVALID_ROW, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { getModelSphere } from "@/model";
 import {
@@ -25,7 +25,6 @@ import { SafetyMap } from "@/utils/safetyMap";
 import { findVehicles, g_VehicleData, showVehicleDialog } from "@/vehicle";
 import {
   Actor,
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -473,6 +472,15 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
             let size = 0;
 
             const vehicle = Vehicle.getInstance(attachToVehicleId)!;
+            const obj = ObjectMp.getInstance(objectId)!;
+            const attachOffX = g_ObjectData.get(objectId - 1).attachX;
+            const attachOffY = g_ObjectData.get(objectId - 1).attachY;
+            const attachOffZ = g_ObjectData.get(objectId - 1).attachZ;
+            const {
+              offX: sphere_off_x,
+              offY: sphere_off_y,
+              offZ: sphere_off_z,
+            } = getModelSphere(obj.getModel());
             const {
               x: xSize,
               y: ySize,
@@ -484,9 +492,21 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
             if (zSize > size) size = zSize;
 
             const pos = vehicle.getPos();
-            x = pos.x;
-            y = pos.y;
-            z = pos.z;
+            const { angle } = vehicle.getZAngle();
+            const res = positionFromOffset(
+              pos.x,
+              pos.y,
+              pos.z,
+              0.0,
+              0.0,
+              angle,
+              attachOffX + sphere_off_x,
+              attachOffY + sphere_off_y,
+              attachOffZ + sphere_off_z,
+            );
+            x = res.x;
+            y = res.y;
+            z = res.z;
 
             distance = size + 1.0;
           } else {
@@ -1543,13 +1563,13 @@ export async function showSelectListDialog(player: Player, dialogId: number) {
       const _page = getSelectListPage(player) + 1;
       const _pageMax = getSelectListMaxPage(player) + 1;
       const g_DialogInfo = `Page: ${_page} / ${_pageMax}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1566,13 +1586,13 @@ export async function showSelectListDialog(player: Player, dialogId: number) {
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

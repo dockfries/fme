@@ -6,14 +6,13 @@ import {
 } from "@/actor";
 import { findAnimations, INVALID_ANIM_INDEX } from "@/anim";
 import { INVALID_ROW, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { g_PlayerData, getPlayerEditActor } from "@/player";
 import { MAX_SELECT_LIST_ROWS } from "@/selectList";
 import { hidePlayerTextDrawMode, TD_MODE } from "@/tdMode";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
   Actor,
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -697,13 +696,13 @@ export async function showAnimationListDialog(player: Player, dialogId: number) 
       const _page = g_AnimListData.get(player.id).page + 1;
       const _pageMax = g_AnimListData.get(player.id).maxPage + 1;
       g_DialogInfo = `Page: ${_page} / ${_pageMax}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Animation List: Page",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -714,13 +713,13 @@ export async function showAnimationListDialog(player: Player, dialogId: number) 
       } else {
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Animation List: Search",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

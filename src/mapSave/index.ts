@@ -1,12 +1,11 @@
 import fs from "node:fs";
 import { INVALID_MAP_ID, MAX_OBJECT_INDEX, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { createMapID, getMapID, getMapName } from "@/mapDB";
 import { g_MapVar, refreshMapLoadedTextDraw } from "@/mapLoaded";
 import { escapeMapString, getMapFilePath, isValidMapName } from "@/utils/map";
 import {
   Actor,
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -144,25 +143,25 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
 export async function showMapSaveDialog(player: Player, dialogId: number) {
   switch (dialogId) {
     case DIALOG_ID.MAP_SAVE_AS: {
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Save Map",
         info: "Enter a name for this map:",
         button1: "Save",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
     case DIALOG_ID.MAP_SAVE_CONFIRM: {
       const g_DialogInfo = `Type & Enter "${SAVEMAP_COMMAND}" to save this map.`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Save Map",
         info: g_DialogInfo,
         button1: "Save",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

@@ -2,7 +2,7 @@ import { INVALID_ANIM_INDEX } from "@/anim";
 import { g_CamModeData } from "@/camMode";
 import { destroyClickDragObject, refreshClickDragObject } from "@/clickDragObj";
 import { RGBA_ORANGE, RGBA_RED, SELECT_TD_COLOR } from "@/constants";
-import { DIALOG_ID, DIALOG_LISTITEM_ACTOR } from "@/dialog";
+import { DIALOG_ID, DIALOG_LISTITEM_ACTOR, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { g_PlayerData, getPlayerEditActor } from "@/player";
 import { applySelectListRowData, g_SelectActListData, MAX_SELECT_LIST_ROWS } from "@/selectList";
@@ -13,7 +13,6 @@ import { SafetyMap } from "@/utils/safetyMap";
 import {
   Actor,
   ActorEvent,
-  Dialog,
   DialogStylesEnum,
   EditResponseTypesEnum,
   GameMode,
@@ -526,13 +525,13 @@ export async function showActorDialog(player: Player, dialogId: number) {
           }
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: "Actor",
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -556,13 +555,13 @@ export async function showActorDialog(player: Player, dialogId: number) {
       g_DialogInfoRow = `a\t${a}\n`;
       g_DialogInfo += g_DialogInfoRow;
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Actor Coordinates",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -570,39 +569,39 @@ export async function showActorDialog(player: Player, dialogId: number) {
       const actorId = getPlayerEditActor(player);
       const g_CommentString = g_ActorData.get(actorId).comment;
       g_DialogInfo += `Current Comment: ${g_CommentString}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Actor Comment",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
     case DIALOG_ID.ACTOR_ANIM_DELTA: {
       const actorId = getPlayerEditActor(player);
       g_DialogInfo += `Current Value: ${g_ActorData.get(actorId).animDelta}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Actor Animation Delta",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
     case DIALOG_ID.ACTOR_ANIM_TIME: {
       const actorId = getPlayerEditActor(player);
       g_DialogInfo += `Current Value: ${g_ActorData.get(actorId).animTime}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Actor Animation Time",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

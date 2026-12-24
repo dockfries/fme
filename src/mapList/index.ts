@@ -1,17 +1,10 @@
 import { INVALID_MAP_ID, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { destroyMapID, findMaps, getMapName } from "@/mapDB";
 import { mapLoad } from "@/mapLoad";
 import { g_MapVar, refreshMapLoadedTextDraw } from "@/mapLoaded";
 import { SafetyMap } from "@/utils/safetyMap";
-import {
-  Dialog,
-  DialogStylesEnum,
-  GameMode,
-  IDialogResCommon,
-  Player,
-  PlayerEvent,
-} from "@infernus/core";
+import { DialogStylesEnum, GameMode, IDialogResCommon, Player, PlayerEvent } from "@infernus/core";
 
 export const MAX_MAPLIST_ROWS = 20;
 export const MIN_MAPLIST_PAGE = 0;
@@ -292,26 +285,26 @@ export async function showMapListDialog(player: Player, dialogId: number) {
           }
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Load",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
     case DIALOG_ID.MAPLIST_PAGE: {
       const g_DialogCaption = "Map List: Page";
       const g_DialogInfo = `Current Page: ${g_MapListData.get(player.id).page + 1}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -324,13 +317,13 @@ export async function showMapListDialog(player: Player, dialogId: number) {
       } else {
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

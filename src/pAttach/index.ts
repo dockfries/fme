@@ -1,6 +1,6 @@
 import { getBoneName, MAX_BONE_ID } from "@/bone";
 import { RGBA_RED, SELECT_TD_COLOR } from "@/constants";
-import { DIALOG_ID, DIALOG_LISTITEM_ATTACH } from "@/dialog";
+import { DIALOG_ID, DIALOG_LISTITEM_ATTACH, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { getModelName } from "@/model";
 import { g_PlayerData, getPlayerEditAttached } from "@/player";
@@ -9,7 +9,6 @@ import { aRGBtoA, aRGBtoRGB, setARGBAlpha } from "@/utils/color";
 import { fixRot } from "@/utils/math";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -374,13 +373,13 @@ export async function showAttachedDialog(player: Player, dialogId: number) {
         }
         g_DialogInfo += g_DialogInfoRow;
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST_HEADERS,
         caption: "Attached Objects",
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -488,13 +487,13 @@ export async function showAttachedDialog(player: Player, dialogId: number) {
           }
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -507,13 +506,13 @@ export async function showAttachedDialog(player: Player, dialogId: number) {
         g_DialogInfo += g_DialogInfoRow;
       }
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: "Attached Bones",
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -546,13 +545,13 @@ export async function showAttachedDialog(player: Player, dialogId: number) {
       g_DialogInfoRow = `sz\t${g_PlayerAttachData.get(player.id)[index].sz}\n`;
       g_DialogInfo += g_DialogInfoRow;
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Attached Offsets",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -586,13 +585,13 @@ export async function showAttachedDialog(player: Player, dialogId: number) {
       }
       const color = aRGBtoA(attachColorArgb);
       const g_DialogInfo = `Current Value: ${color}/${0xff}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

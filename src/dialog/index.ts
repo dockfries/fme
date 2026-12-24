@@ -1,3 +1,13 @@
+import { Dialog, IDialog, IDialogResCommon, Player } from "@infernus/core";
+
+export async function showDialog(player: Player, dialog: IDialog): Promise<IDialogResCommon> {
+  try {
+    return await new Dialog(dialog).show(player);
+  } catch {
+    return { buffer: [], inputText: "", response: 0, listItem: -1 };
+  }
+}
+
 export enum DIALOG_ID {
   OBJECT_MAIN = 1000, // DIALOG_ID_OFFSET = 1000
   OBJECT_INDEX,

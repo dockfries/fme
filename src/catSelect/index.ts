@@ -33,7 +33,7 @@ import {
   setCreateListCategory,
   setCreateListPage,
 } from "@/createList";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { g_PlayerData } from "@/player";
 import { TD_MODE } from "@/tdMode";
 import {
@@ -45,14 +45,7 @@ import {
   applyTextureListRowData,
 } from "@/textureList";
 import { SafetyMap } from "@/utils/safetyMap";
-import {
-  Dialog,
-  DialogStylesEnum,
-  GameMode,
-  IDialogResCommon,
-  Player,
-  PlayerEvent,
-} from "@infernus/core";
+import { DialogStylesEnum, GameMode, IDialogResCommon, Player, PlayerEvent } from "@infernus/core";
 
 export const MAX_CATEGORYSELECT_ROWS = 20;
 export const MIN_CATEGORYSELECT_PAGE = 0;
@@ -461,13 +454,13 @@ export async function showCategorySelect(player: Player) {
     }
   }
 
-  const res = await new Dialog({
+  const res = await showDialog(player, {
     style: DialogStylesEnum.TABLIST_HEADERS,
     caption: g_DialogCaption,
     info: g_DialogInfo,
     button1: "Select",
     button2: "Cancel",
-  }).show(player);
+  });
   onDialogResponse(player, res, DIALOG_ID.CATEGORYSELECT);
   return 1;
 }
@@ -483,13 +476,13 @@ export async function showCategorySelectDialog(player: Player, dialogId: number)
       const _pageMax = g_CategorySelectData.get(player.id).maxPage + 1;
       const g_DialogInfo = `Current Page: ${_page} / ${_pageMax}`;
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         caption: `Category Select: Page`,
         info: g_DialogInfo,
         style: DialogStylesEnum.INPUT,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -501,13 +494,13 @@ export async function showCategorySelectDialog(player: Player, dialogId: number)
       } else {
         g_DialogInfo = `Current Search: ${g_SearchString}`;
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         caption: `Category Select: Search`,
         info: g_DialogInfo,
         style: DialogStylesEnum.INPUT,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

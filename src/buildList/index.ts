@@ -7,7 +7,7 @@ import {
 } from "@/building";
 import { g_CamModeData } from "@/camMode";
 import { INVALID_MODEL_ID, INVALID_ROW, RGBA_GREEN, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { getModelSphere, getModelName } from "@/model";
 import { g_ModelViewData, applyModelViewModel, showModelView, hideModelView } from "@/modelView";
@@ -16,7 +16,6 @@ import { hidePlayerTextDrawMode, TD_MODE } from "@/tdMode";
 import { positionFromOffset, toRadians } from "@/utils/math";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -891,13 +890,13 @@ export async function showBuildListDialog(player: Player, dialogId: number) {
       g_DialogCaption = "Buildings: Page";
       const _page = g_BuildListData.get(player.id).page + 1;
       const g_DialogInfo = `Page: ${_page} / ${MAX_BUILDLIST_PAGE + 1}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -916,13 +915,13 @@ export async function showBuildListDialog(player: Player, dialogId: number) {
         `Model ID:   \t${modelId}`,
         `Model Name: \t${g_ModelString}`,
       ].join("\n");
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.MSGBOX,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Remove",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -942,13 +941,13 @@ export async function showBuildListDialog(player: Player, dialogId: number) {
         `Model Name: \t${g_ModelString}`,
       ].join("\n");
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.MSGBOX,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Recreate",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

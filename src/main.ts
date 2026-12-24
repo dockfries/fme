@@ -87,7 +87,7 @@ GameMode.onInit(({ next }) => {
 
   logger.info("Fusez's Map Editor has been loaded successfully.");
   return next();
-});
+}, true);
 
 GameMode.onExit(({ next }) => {
   logger.info("Fusez's Map Editor has been un-loaded successfully.");

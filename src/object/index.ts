@@ -7,7 +7,7 @@ import {
   RGBA_RED,
   SELECT_TD_COLOR,
 } from "@/constants";
-import { DIALOG_ID, DIALOG_LISTITEM_OBJECT, DIALOG_LISTITEM_OINDEX } from "@/dialog";
+import { DIALOG_ID, DIALOG_LISTITEM_OBJECT, DIALOG_LISTITEM_OINDEX, showDialog } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { getAlignmentName, isValidMaterialAlignment } from "@/matAlign";
 import { MATERIAL_INDEX_TYPE } from "@/matIndexType";
@@ -23,7 +23,6 @@ import { positionFromOffset } from "@/utils/math";
 import { SafetyMap } from "@/utils/safetyMap";
 import { g_VehicleData } from "@/vehicle";
 import {
-  Dialog,
   DialogStylesEnum,
   EditResponseTypesEnum,
   GameMode,
@@ -1453,13 +1452,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
           }
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: "Object",
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1632,13 +1631,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
           }
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1691,13 +1690,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
       g_DialogInfoRow = `rz\t${rz}\n`;
       g_DialogInfo += g_DialogInfoRow;
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Object Coordinates",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1709,13 +1708,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
 
       const g_CommentString = g_ObjectData.get(objectId - 1).comment;
       const g_DialogInfo = `Current Comment: ${g_CommentString}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Object Comment",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1729,13 +1728,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
         g_DialogInfo += g_DialogInfoRow;
       }
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.TABLIST,
         caption: "Material Sizes",
         info: g_DialogInfo,
         button1: "Select",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1748,13 +1747,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
       const materialIndex = g_PlayerData.get(player.id).editObjMatIdx;
       const g_ObjectTextString = g_ObjectText.get(objectId - 1)[materialIndex];
       const g_DialogInfo = `Current Text: ${g_ObjectTextString}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Object Text",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1768,13 +1767,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
       const fontSize = g_ObjectData.get(objectId - 1).matIndexFontSize[materialIndex];
 
       const g_DialogInfo = `Current Value: ${fontSize}/${MAX_OBJECT_FONTSIZE}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Object Font Size",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -1820,13 +1819,13 @@ export async function showObjectDialog(player: Player, dialogId: number) {
           return 0;
         }
       }
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: g_DialogCaption,
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Cancel",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

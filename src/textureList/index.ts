@@ -1,7 +1,7 @@
 import { getTextureCategoryName, INVALID_CATEGORY_ID } from "@/category";
 import { defaultCategorySelectData, loadCategorySelectData, showCategorySelect } from "@/catSelect";
 import { INVALID_MODEL_ID, INVALID_ROW, RGBA_RED, RGBA_WHITE } from "@/constants";
-import { DIALOG_ID } from "@/dialog";
+import { DIALOG_ID, showDialog } from "@/dialog";
 import { MATERIAL_INDEX_TYPE } from "@/matIndexType";
 import {
   applyObjectMaterialIndexData,
@@ -16,7 +16,6 @@ import { hidePlayerTextDrawMode, TD_MODE } from "@/tdMode";
 import { findTextures, getTextureData, INVALID_TEXTURE_ID } from "@/texture";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
-  Dialog,
   DialogStylesEnum,
   GameMode,
   IDialogResCommon,
@@ -828,13 +827,13 @@ export async function showTextureListDialog(player: Player, dialogId: number) {
       const _page = g_TextureListData.get(player.id).page + 1;
       const _pageMax = g_TextureListData.get(player.id).maxPage + 1;
       const g_DialogInfo = `Page: ${_page} / ${_pageMax}`;
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Texture List: Page",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Back",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }
@@ -847,13 +846,13 @@ export async function showTextureListDialog(player: Player, dialogId: number) {
         g_DialogInfo = `Searching for: ${g_SearchString}`;
       }
 
-      const res = await new Dialog({
+      const res = await showDialog(player, {
         style: DialogStylesEnum.INPUT,
         caption: "Texture List: Search",
         info: g_DialogInfo,
         button1: "Enter",
         button2: "Back",
-      }).show(player);
+      });
       onDialogResponse(player, res, dialogId);
       break;
     }

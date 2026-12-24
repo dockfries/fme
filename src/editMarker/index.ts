@@ -230,16 +230,27 @@ export function refreshPlayerEditMarker(player: Player) {
         z = pos.z;
       } else if (Vehicle.isValid(attachToVehicleId)) {
         const veh = Vehicle.getInstance(attachToVehicleId);
-        const pos = veh?.getPos();
-        if (pos) {
-          x = pos.x;
-          y = pos.y;
-          z = pos.z;
-        }
-
         attachOffX = g_ObjectData.get(objectId - 1).attachX;
         attachOffY = g_ObjectData.get(objectId - 1).attachY;
         attachOffZ = g_ObjectData.get(objectId - 1).attachZ;
+        const pos = veh?.getPos();
+        if (veh && pos) {
+          const { angle } = veh.getZAngle();
+          const res = positionFromOffset(
+            pos.x,
+            pos.y,
+            pos.z,
+            0.0,
+            0.0,
+            angle,
+            attachOffX,
+            attachOffY,
+            attachOffZ,
+          );
+          x = res.x;
+          y = res.y;
+          z = res.z;
+        }
       } else {
         const obj = ObjectMp.getInstance(objectId);
         const pos = obj?.getPos();
