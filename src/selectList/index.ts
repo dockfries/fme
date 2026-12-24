@@ -225,25 +225,7 @@ TextDrawEvent.onPlayerClickGlobal(({ player, textDraw, next }) => {
     case TD_MODE.SELECTLIST_ACTOR:
     case TD_MODE.SELECTLIST_PICKUP: {
       if (textDraw === g_SelectListGTD.close || textDraw === InvalidEnum.TEXT_DRAW) {
-        if (g_PlayerData.get(player.id).posSaved) {
-          if (g_CamModeData.get(player.id).toggle) {
-            const pObj = ObjectMp.getInstance(g_CamModeData.get(player.id).poId, player);
-            pObj?.setPos(
-              g_PlayerData.get(player.id).posX,
-              g_PlayerData.get(player.id).posY,
-              g_PlayerData.get(player.id).posZ,
-            );
-          } else {
-            player.setPos(
-              g_PlayerData.get(player.id).posX,
-              g_PlayerData.get(player.id).posY,
-              g_PlayerData.get(player.id).posZ,
-            );
-          }
-          g_PlayerData.get(player.id).posSaved = false;
-        }
-
-        setSelectListEditViewed(player, false);
+        restoreSelectListPreview(player);
 
         hidePlayerTextDrawMode(player);
 
@@ -993,6 +975,7 @@ export function showSelectList(player: Player) {
 }
 
 export function hideSelectList(player: Player) {
+  restoreSelectListPreview(player);
   Object.values(g_SelectListGTD).forEach((gtd: ISelectListGtd[keyof ISelectListGtd]) => {
     if (gtd && gtd.isValid()) {
       gtd.hide(player);
@@ -1000,6 +983,21 @@ export function hideSelectList(player: Player) {
   });
 
   destroyPlayerSelectList(player);
+}
+
+export function restoreSelectListPreview(player: Player) {
+  const playerData = g_PlayerData.get(player.id);
+  if (playerData.posSaved) {
+    if (g_CamModeData.get(player.id).toggle) {
+      const pObj = ObjectMp.getInstance(g_CamModeData.get(player.id).poId, player);
+      pObj?.setPos(playerData.posX, playerData.posY, playerData.posZ);
+    } else {
+      player.setPos(playerData.posX, playerData.posY, playerData.posZ);
+    }
+    playerData.posSaved = false;
+  }
+
+  setSelectListEditViewed(player, false);
 }
 
 export function getSelectListPage(player: Player) {

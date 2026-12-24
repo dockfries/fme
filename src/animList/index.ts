@@ -285,6 +285,7 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
 export function defaultAnimationListData(player: Player) {
   g_AnimListData.get(player.id).page = MIN_ANIM_LIST_PAGE;
   g_AnimListData.get(player.id).maxPage = MIN_ANIM_LIST_PAGE;
+  g_AnimListData.get(player.id).search = "";
 
   for (let row = 0; row < MAX_ANIM_LIST_ROWS; row++) {
     g_AnimListData.get(player.id).rowIndex[row] = INVALID_ANIM_INDEX;

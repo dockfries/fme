@@ -74,7 +74,14 @@ export function loadMapListData(player: Player) {
     g_MapListData.get(player.id).rowId[row] = INVALID_MAP_ID;
   }
 
-  g_MapListData.get(player.id).maxPage = Math.floor(maxOffset / MAX_MAPLIST_ROWS);
+  const mapListData = g_MapListData.get(player.id);
+  const maxPage = Math.floor(maxOffset / MAX_MAPLIST_ROWS);
+  if (mapListData.page > maxPage) {
+    mapListData.page = maxPage;
+    loadMapListData(player);
+    return;
+  }
+  mapListData.maxPage = maxPage;
 }
 
 GameMode.onInit(({ next }) => {

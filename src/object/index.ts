@@ -928,6 +928,7 @@ export function migrateObjectMaterialIndexData(
       break;
     }
     default: {
+      g_ObjectData.get(toObjectId - 1).matIndexType[materialIndex] = MATERIAL_INDEX_TYPE.NONE;
       return 0;
     }
   }
@@ -1242,27 +1243,44 @@ export function recreateObject(copyObjectId: number, copyAttachTo = true) {
   return pasteObjectId;
 }
 
-export function copyObjectAttachments(fromObjectId: number, toObjectId: number) {
-  ObjectMp.getInstances().forEach((o) => {
-    if (!o.isValid() || o.id === fromObjectId || o.id === toObjectId) {
-      return;
-    }
+export function copyObjectAttachments(
+  fromObjectId: number,
+  toObjectId: number,
+  visited = new Set<number>(),
+): number {
+  if (visited.has(fromObjectId)) {
+    return 1;
+  }
+  visited.add(fromObjectId);
 
-    if (getObjectAttachObject(o.id) !== fromObjectId) {
-      return;
-    }
+  let success = true;
+  const childIds = ObjectMp.getInstances()
+    .filter(
+      (o) =>
+        o.isValid() &&
+        o.id !== fromObjectId &&
+        o.id !== toObjectId &&
+        getObjectAttachObject(o.id) === fromObjectId,
+    )
+    .map((o) => o.id);
 
-    const pasteObjectId = copyObject(o.id, false);
-
+  for (const childId of childIds) {
+    const pasteObjectId = copyObject(childId, false);
     if (pasteObjectId === InvalidEnum.OBJECT_ID) {
-      return 0;
+      success = false;
+      continue;
     }
 
-    if (migrateObjectAttachData(o.id, pasteObjectId, toObjectId)) {
-      applyObjectAttachData(pasteObjectId);
+    if (!migrateObjectAttachData(childId, pasteObjectId, toObjectId)) {
+      success = false;
+      continue;
     }
-  });
-  return 1;
+    applyObjectAttachData(pasteObjectId);
+    if (!copyObjectAttachments(childId, pasteObjectId, visited)) {
+      success = false;
+    }
+  }
+  return success ? 1 : 0;
 }
 
 export function transferObjectAttachments(fromObjectId: number, toObjectId: number) {
@@ -1779,8 +1797,7 @@ export async function showObjectDialog(player: Player, dialogId: number) {
             MATERIAL_INDEX_TYPE.TEXTURE
           ) {
             const argb = g_ObjectData.get(objectId - 1).matIndexColor[materialIndex];
-            const rgb = aRGBtoRGB(argb).toString(16).padStart(6, "0");
-            g_DialogInfo = `Current Value: 0x${rgb}/${0xff}`;
+            g_DialogInfo = `Current Value: ${aRGBtoA(argb)}/${0xff}`;
           } else {
             g_DialogInfo = "Current Value: none";
           }
@@ -1793,8 +1810,7 @@ export async function showObjectDialog(player: Player, dialogId: number) {
             g_ObjectData.get(objectId - 1).matIndexType[materialIndex] === MATERIAL_INDEX_TYPE.TEXT
           ) {
             const argb = g_ObjectData.get(objectId - 1).matIndexFontColor[materialIndex];
-            const rgb = aRGBtoRGB(argb).toString(16).padStart(6, "0");
-            g_DialogInfo = `Current Value: 0x${rgb}/${0xff}`;
+            g_DialogInfo = `Current Value: ${aRGBtoA(argb)}/${0xff}`;
           } else {
             g_DialogInfo = "Current Value: none";
           }

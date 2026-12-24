@@ -1,10 +1,11 @@
-import { g_ObjectData, MAX_MATERIALINDEX_MODCOUNT } from "@/object";
+import { MAX_MATERIALINDEX_MODCOUNT } from "@/object";
 import { getTextureData } from "@/texture";
 import { SafetyMap } from "@/utils/safetyMap";
 import { GameMode, InvalidEnum, ObjectMp, Player, PlayerEvent } from "@infernus/core";
 
 export interface ITextureViewData {
   poId: number;
+  matIndexModCount: number;
 }
 
 export const TEXTUREVIEW_DISTANCE = 10.0;
@@ -14,6 +15,7 @@ export const TEXTUREVIEW_MATINDEX = 0;
 export const g_TextureViewData = new SafetyMap<number, ITextureViewData>(() => {
   return {
     poId: InvalidEnum.OBJECT_ID,
+    matIndexModCount: 0,
   };
 });
 
@@ -38,6 +40,7 @@ GameMode.onExit(({ next }) => {
 
 export function defaultTextureViewData(player: Player) {
   g_TextureViewData.get(player.id).poId = InvalidEnum.OBJECT_ID;
+  g_TextureViewData.get(player.id).matIndexModCount = 0;
 }
 
 export function getTextureViewNextPos(player: Player) {
@@ -67,6 +70,7 @@ export function createTextureView(player: Player) {
       });
       pObj.create();
       g_TextureViewData.get(player.id).poId = pObj.id;
+      g_TextureViewData.get(player.id).matIndexModCount = 0;
     } catch {
       return g_TextureViewData.get(player.id).poId;
     }
@@ -91,10 +95,7 @@ export function refreshTextureView(player: Player, textureId: number) {
     return 0;
   }
 
-  if (
-    g_ObjectData.get(g_TextureViewData.get(player.id).poId - 1).matIndexModCount >=
-    MAX_MATERIALINDEX_MODCOUNT
-  ) {
+  if (g_TextureViewData.get(player.id).matIndexModCount >= MAX_MATERIALINDEX_MODCOUNT) {
     destroyTextureView(player);
     createTextureView(player);
   }
@@ -105,7 +106,11 @@ export function refreshTextureView(player: Player, textureId: number) {
 
   const pObj = ObjectMp.getInstance(g_TextureViewData.get(player.id).poId, player);
 
-  pObj?.setMaterial(TEXTUREVIEW_MATINDEX, modelId, g_TextureTXDString, g_TextureNameString, 0);
+  if (
+    pObj?.setMaterial(TEXTUREVIEW_MATINDEX, modelId, g_TextureTXDString, g_TextureNameString, 0)
+  ) {
+    g_TextureViewData.get(player.id).matIndexModCount++;
+  }
   pObj?.setPos(x, y, z);
   return 1;
 }

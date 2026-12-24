@@ -646,6 +646,7 @@ export function copyVehicle(copyVehicleId: number, a: number) {
 
   const copyVeh = Vehicle.getInstance(copyVehicleId)!;
   const { x, y, z } = copyVeh.getPos();
+  const copyPaintJob = g_VehicleData.get(copyVehicleId - 1).paintJob;
 
   try {
     const pasteVehicle = new Vehicle({
@@ -664,6 +665,10 @@ export function copyVehicle(copyVehicleId: number, a: number) {
     pasteVehicleId = pasteVehicle.id;
     if (pasteVehicleId === InvalidEnum.VEHICLE_ID) {
       return InvalidEnum.VEHICLE_ID;
+    }
+    if (copyPaintJob !== INVALID_PAINTJOB_ID) {
+      pasteVehicle.changePaintjob(copyPaintJob as 0 | 1 | 2);
+      g_VehicleData.get(pasteVehicleId - 1).paintJob = copyPaintJob;
     }
 
     for (let slot = 0; slot < MAX_COMPONENT_SLOTS; slot++) {

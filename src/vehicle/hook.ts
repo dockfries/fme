@@ -91,6 +91,7 @@ export function hook_DestroyVehicle(vehicleId: number) {
         o.destroy();
       }
     });
+    g_VehicleData.delete(vehicleId - 1);
   }
 
   return success;

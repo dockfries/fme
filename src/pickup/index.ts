@@ -85,6 +85,8 @@ ObjectMpEvent.onPlayerEdit(({ player, objectMp, isPlayerObject, response, fX, fY
         if (recreatePickup(pickupId) === INVALID_PICKUP_ID) {
           player.sendClientMessage(RGBA_RED, "ERROR: This pickup could not be moved / re-created");
         }
+        destroyClickDragObject(player);
+        showPickupDialog(player, DIALOG_ID.PICKUP_MAIN);
         break;
       }
       case EditResponseTypesEnum.UPDATE: {
@@ -210,18 +212,20 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
         return 1;
       }
 
-      const [cmd, value] = inputText.split(" ");
-      if (!cmd || typeof value === "undefined") {
+      const [cmd, value, ...rest] = inputText.trim().split(/\s+/);
+      const coordinate = Number(value);
+      if (!cmd || !value || rest.length || !Number.isFinite(coordinate)) {
         showPickupDialog(player, dialogId);
         return 1;
       }
 
+      const pickup = g_PickupData.get(pickupId);
       if (cmd === "x") {
-        g_PickupData.get(pickupId).x = +value;
+        pickup.x = coordinate;
       } else if (cmd === "y") {
-        g_PickupData.get(pickupId).y = +value;
+        pickup.y = coordinate;
       } else if (cmd === "z") {
-        g_PickupData.get(pickupId).z = +value;
+        pickup.z = coordinate;
       } else {
         showPickupDialog(player, dialogId);
         return 1;

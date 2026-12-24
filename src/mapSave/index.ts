@@ -3,7 +3,7 @@ import { INVALID_MAP_ID, MAX_OBJECT_INDEX, RGBA_RED, RGBA_WHITE } from "@/consta
 import { DIALOG_ID } from "@/dialog";
 import { createMapID, getMapID, getMapName } from "@/mapDB";
 import { g_MapVar, refreshMapLoadedTextDraw } from "@/mapLoaded";
-import { getMapFilePath, isValidMapName } from "@/utils/map";
+import { escapeMapString, getMapFilePath, isValidMapName } from "@/utils/map";
 import {
   Actor,
   Dialog,
@@ -248,7 +248,7 @@ export function saveMap(
       4,
     )}, ${y.toFixed(4)}, ${z.toFixed(4)}, ${rx.toFixed(4)}, ${ry.toFixed(
       4,
-    )}, ${rz.toFixed(4)}); //${g_CommentString}\r\n`;
+    )}, ${rz.toFixed(4)}, ${obj.getDrawDistance().toFixed(4)}); //${g_CommentString}\r\n`;
     ws.write(writeString);
 
     for (let materialIndex = 0; materialIndex < MAX_OBJECT_INDEX; materialIndex++) {
@@ -280,8 +280,8 @@ export function saveMap(
           const matIndexAlign = g_ObjectData.get(objId - 1).matIndexAlignment[materialIndex];
 
           const writeString =
-            `SetObjectMaterialText(g_Object[${o}], "${g_ObjectTextString}", ` +
-            `${materialIndex}, ${g_MaterialSizeString}, "${g_FontString}", ` +
+            `SetObjectMaterialText(g_Object[${o}], "${escapeMapString(g_ObjectTextString)}", ` +
+            `${materialIndex}, ${g_MaterialSizeString}, "${escapeMapString(g_FontString)}", ` +
             `${g_ObjectData.get(objId - 1).matIndexFontSize[materialIndex]}, ` +
             `${Number(g_ObjectData.get(objId - 1).matIndexIsBold[materialIndex])}` +
             `, 0x${matIndexFontColorHex}, 0x${matIndexColorHex}, ` +

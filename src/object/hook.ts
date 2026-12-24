@@ -59,25 +59,6 @@ function h_CreatePlayerObject(
   drawDistance?: number | undefined,
 ) {
   const objectId = orig_CreatePlayerObject(playerId, modelId, x, y, z, rX, rY, rZ, drawDistance);
-  if (objectId !== InvalidEnum.OBJECT_ID) {
-    const g_CommentString = getModelName(modelId);
-    if (g_CommentString.ret) {
-      g_ObjectData.get(objectId - 1).comment = g_CommentString.name;
-    }
-
-    g_ObjectData.get(objectId - 1).attachIdType = ID_TYPE.NONE;
-    g_ObjectData.get(objectId - 1).attachX = 0.0;
-    g_ObjectData.get(objectId - 1).attachY = 0.0;
-    g_ObjectData.get(objectId - 1).attachZ = 0.0;
-    g_ObjectData.get(objectId - 1).attachRx = 0.0;
-    g_ObjectData.get(objectId - 1).attachRy = 0.0;
-    g_ObjectData.get(objectId - 1).attachRz = 0.0;
-
-    g_ObjectData.get(objectId - 1).matIndexModCount = 0;
-    for (let materialIndex = 0; materialIndex < MAX_OBJECT_INDEX; materialIndex++) {
-      g_ObjectData.get(objectId - 1).matIndexType[materialIndex] = MATERIAL_INDEX_TYPE.NONE;
-    }
-  }
   return objectId;
 }
 
@@ -130,6 +111,7 @@ function h_DestroyObject(objectId: number) {
 
         g_SelectListPTD.get(p.id).idRow[row]?.hide();
         g_SelectListPTD.get(p.id).commentRow[row]?.hide();
+        g_SelectListPTD.get(p.id).modelIdRow[row]?.hide();
       }
     });
 
@@ -209,9 +191,6 @@ function h_SetPlayerObjectMaterial(
     textureName,
     materialColor,
   );
-  if (ret) {
-    g_ObjectData.get(objectId - 1).matIndexModCount++;
-  }
   return ret;
 }
 
@@ -283,9 +262,6 @@ function h_SetPlayerObjectMaterialText(
     backColor,
     textAlignment,
   );
-  if (ret) {
-    g_ObjectData.get(objectId - 1).matIndexModCount++;
-  }
   return ret;
 }
 

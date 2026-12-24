@@ -4,7 +4,13 @@ import { INVALID_MAP_ID, RGBA_RED, RGBA_WHITE } from "@/constants";
 import { DIALOG_ID } from "@/dialog";
 import { ID_TYPE } from "@/idType";
 import { createMapID, getMapID } from "@/mapDB";
-import { getMapFilePath, isValidMapName, mapLoad_parseLine } from "@/utils/map";
+import {
+  getMapFilePath,
+  isValidMapName,
+  mapLoad_parseLine,
+  splitMapArgs,
+  unquoteMapArg,
+} from "@/utils/map";
 import { SafetyMap } from "@/utils/safetyMap";
 import {
   Actor,
@@ -257,7 +263,7 @@ export function mapLoad_ResetVariables() {
   }
 }
 
-export async function mapLoad(
+async function mapLoadInternal(
   mapName: string,
   player: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID,
 ) {
@@ -303,7 +309,7 @@ export async function mapLoad(
 
     if (funcName === "CreateObject") {
       try {
-        const objParams = params?.split(",");
+        const objParams = splitMapArgs(params);
 
         if (!objParams || objParams.length < 7) {
           continue;
@@ -339,7 +345,7 @@ export async function mapLoad(
       funcName === "AddStaticVehicle" ||
       funcName === "CreateVehicle"
     ) {
-      const vehParams = params?.split(",");
+      const vehParams = splitMapArgs(params);
 
       if (!vehParams || vehParams.length < 7) {
         continue;
@@ -371,7 +377,7 @@ export async function mapLoad(
         continue;
       }
     } else if (funcName === "AddStaticPickup" || funcName === "CreatePickup") {
-      const pickupParams = params?.split(",");
+      const pickupParams = splitMapArgs(params);
 
       if (!pickupParams || pickupParams.length < 4) {
         continue;
@@ -398,7 +404,7 @@ export async function mapLoad(
         continue;
       }
     } else if (funcName === "CreateActor") {
-      const actorParams = params?.split(",");
+      const actorParams = splitMapArgs(params);
 
       if (!actorParams || actorParams.length < 5) {
         continue;
@@ -428,7 +434,7 @@ export async function mapLoad(
         continue;
       }
     } else if (funcName === "SetObjectMaterialText") {
-      const matTxtParams = params?.split(",");
+      const matTxtParams = splitMapArgs(params);
 
       if (!matTxtParams || matTxtParams.length < 10) {
         continue;
@@ -454,8 +460,8 @@ export async function mapLoad(
         alignment,
       ] = matTxtParams;
 
-      text = text.replaceAll('"', "").trim();
-      font = font.replaceAll('"', "").trim();
+      text = unquoteMapArg(text);
+      font = unquoteMapArg(font);
       _varName = _varName.replaceAll(" ", "");
 
       const _matIndex = +matIndex;
@@ -488,7 +494,7 @@ export async function mapLoad(
 
       applyObjectMaterialIndexData(objectId, _matIndex);
     } else if (funcName === "SetObjectMaterial") {
-      const matParams = params?.split(",");
+      const matParams = splitMapArgs(params);
 
       if (!matParams || matParams.length < 6) {
         continue;
@@ -507,8 +513,8 @@ export async function mapLoad(
       ] = matParams;
 
       _varName = _varName.replaceAll(" ", "");
-      txdName = txdName.replaceAll('"', "").trim();
-      textureName = textureName.replaceAll('"', "").trim();
+      txdName = unquoteMapArg(txdName);
+      textureName = unquoteMapArg(textureName);
 
       const _matIndex = +matIndex;
       const _modelId = +modelId;
@@ -530,7 +536,7 @@ export async function mapLoad(
 
       applyObjectMaterialIndexData(objectId, _matIndex);
     } else if (funcName === "AddVehicleComponent") {
-      const vehCpnParams = params?.split(",");
+      const vehCpnParams = splitMapArgs(params);
 
       if (!vehCpnParams || vehCpnParams.length < 2) {
         continue;
@@ -548,7 +554,7 @@ export async function mapLoad(
         veh?.addComponent(_componentId);
       }
     } else if (funcName === "ChangeVehiclePaintjob") {
-      const vehCpjParams = params?.split(",");
+      const vehCpjParams = splitMapArgs(params);
 
       if (!vehCpjParams || vehCpjParams.length < 2) {
         continue;
@@ -569,7 +575,7 @@ export async function mapLoad(
       const veh = Vehicle.getInstance(vehicleId);
       veh?.changePaintjob(_paintJobId as 0 | 1 | 2);
     } else if (funcName === "AttachObjectToObject") {
-      const attachObjParams = params?.split(",");
+      const attachObjParams = splitMapArgs(params);
 
       if (!attachObjParams || attachObjParams.length < 8) {
         continue;
@@ -601,7 +607,7 @@ export async function mapLoad(
       g_ObjectData.get(objectId - 1).attachRz = +rz;
       applyObjectAttachData(objectId);
     } else if (funcName === "AttachObjectToVehicle") {
-      const attachVehParams = params?.split(",");
+      const attachVehParams = splitMapArgs(params);
 
       if (!attachVehParams || attachVehParams.length < 8) {
         continue;
@@ -633,13 +639,13 @@ export async function mapLoad(
       g_ObjectData.get(objectId - 1).attachRz = +rz;
       applyObjectAttachData(objectId);
     } else if (funcName === "SetPlayerAttachedObject") {
-      const pAttachObjParams = params?.split(",");
+      const pAttachObjParams = splitMapArgs(params);
 
-      if (!pAttachObjParams || pAttachObjParams.length < 14) {
+      if (!pAttachObjParams || pAttachObjParams.length < 15) {
         continue;
       }
 
-      const [index, modelId, bone, x, y, z, rx, ry, rz, sx, sy, sz, color1, color2] =
+      const [, index, modelId, bone, x, y, z, rx, ry, rz, sx, sy, sz, color1, color2] =
         pAttachObjParams.map((n) => +n || 0);
 
       if (!isValidPlayerAttachIndex(index) || !isValidBone(bone)) {
@@ -665,7 +671,7 @@ export async function mapLoad(
       }
       attachmentsLoaded++;
     } else if (funcName === "ApplyActorAnimation") {
-      const actorAniParams = params?.split(",");
+      const actorAniParams = splitMapArgs(params);
 
       if (!actorAniParams || actorAniParams.length < 9) {
         continue;
@@ -690,8 +696,8 @@ export async function mapLoad(
       ] = actorAniParams;
 
       _varName = _varName.replaceAll(" ", "");
-      animLib = animLib.replaceAll('"', "").trim();
-      animName = animName.replaceAll('"', "").trim();
+      animLib = unquoteMapArg(animLib);
+      animName = unquoteMapArg(animName);
 
       const actorId = mapLoad_GetVarName(ID_TYPE.ACTOR, _varName);
       if (actorId === InvalidEnum.ACTOR_ID) {
@@ -716,13 +722,13 @@ export async function mapLoad(
         applyActorAnimationData(actor);
       }
     } else if (funcName === "RemoveBuildingForPlayer") {
-      const removeBuildingParams = params?.split(",");
+      const removeBuildingParams = splitMapArgs(params);
 
-      if (!removeBuildingParams || removeBuildingParams.length < 5) {
+      if (!removeBuildingParams || removeBuildingParams.length < 6) {
         continue;
       }
 
-      const [modelId, x, y, z, radius] = removeBuildingParams.map((n) => +n || 0);
+      const [, modelId, x, y, z, radius] = removeBuildingParams.map((n) => +n || 0);
 
       const buildingArray: number[] = [];
       const buildingsFound = getBuildingsInRange(
@@ -760,4 +766,18 @@ export async function mapLoad(
     buildingsLoaded,
     loadSuccess: true,
   };
+}
+
+let mapLoadQueue: Promise<void> = Promise.resolve();
+
+export function mapLoad(
+  mapName: string,
+  player: Player | InvalidEnum.PLAYER_ID = InvalidEnum.PLAYER_ID,
+) {
+  const result = mapLoadQueue.then(() => mapLoadInternal(mapName, player));
+  mapLoadQueue = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
 }

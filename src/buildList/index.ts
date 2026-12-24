@@ -161,6 +161,11 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
       }
 
       g_BuildingData.get(buildingId).isRemoved = false;
+      loadBuildListRowData(player);
+      applyBuildListPage(player);
+      for (let row = 0; row < MAX_BUILDLIST_ROWS; row++) {
+        applyBuildListRowData(player, row);
+      }
 
       player.sendClientMessage(
         RGBA_GREEN,
@@ -181,6 +186,11 @@ function onDialogResponse(player: Player, res: IDialogResCommon, dialogId: numbe
       removeBuildingIDForAll(buildingId);
 
       g_BuildingData.get(buildingId).isRemoved = true;
+      loadBuildListRowData(player);
+      applyBuildListPage(player);
+      for (let row = 0; row < MAX_BUILDLIST_ROWS; row++) {
+        applyBuildListRowData(player, row);
+      }
       return 1;
     }
   }
@@ -328,6 +338,14 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
         return 1;
       }
 
+      if (!g_PlayerData.get(player.id).posSaved) {
+        const { x, y, z } = player.getPos();
+        g_PlayerData.get(player.id).posX = x;
+        g_PlayerData.get(player.id).posY = y;
+        g_PlayerData.get(player.id).posZ = z;
+        g_PlayerData.get(player.id).posSaved = true;
+      }
+
       const prevRow = g_BuildListData.get(player.id).editRow;
       if (row !== prevRow) {
         g_PlayerData.get(player.id).editId = buildingId;
@@ -412,13 +430,6 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
         }
       }
 
-      if (!g_PlayerData.get(player.id).posSaved) {
-        const { x, y, z } = player.getPos();
-        g_PlayerData.get(player.id).posX = x;
-        g_PlayerData.get(player.id).posY = y;
-        g_PlayerData.get(player.id).posZ = z;
-        g_PlayerData.get(player.id).posSaved = true;
-      }
       return 1;
     }
   }
@@ -428,6 +439,7 @@ TextDrawEvent.onPlayerClickPlayer(({ player, textDraw, next }) => {
 
 export function defaultBuildListData(player: Player) {
   g_BuildListData.get(player.id).page = MIN_BUILDLIST_PAGE;
+  g_BuildListData.get(player.id).incMode = BUILDING_INC_MODE.ALL;
   for (let r = 0; r < MAX_BUILDLIST_ROWS; r++) {
     g_BuildListData.get(player.id).rowId[r] = INVALID_BUILDING_ID;
   }

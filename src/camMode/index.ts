@@ -215,6 +215,7 @@ export function toggleCam(player: Player, toggle: boolean) {
         break;
       }
       default: {
+        g_CamModeData.get(player.id).toggle = false;
         return 0;
       }
     }

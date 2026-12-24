@@ -118,6 +118,8 @@ ObjectMpEvent.onPlayerEdit(
               "ERROR: This actor could not be rotated / re-created!",
             );
           }
+          destroyClickDragObject(player);
+          showActorDialog(player, DIALOG_ID.ACTOR_MAIN);
           break;
         }
         case EditResponseTypesEnum.UPDATE: {
