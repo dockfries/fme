@@ -17,6 +17,7 @@
     "dev:watch": "vite build -m development",
     "dev:server": "wait-on dist/bundle.js && nodemon -x \"pnpm exec ./omp-server\" -I",
     "build": "cross-env NODE_ENV=production tsrs --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
     "format": "oxfmt",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

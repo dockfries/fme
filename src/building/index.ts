@@ -186,47 +186,6 @@ export function getBuildingsInRange(
   return resultCount;
 }
 
-export function getNearestBuilding(
-  searchX: number,
-  searchY: number,
-  searchZ: number,
-  retDistance: number,
-  minDistance = 0.0,
-  incMode: BUILDING_INC_MODE = BUILDING_INC_MODE.ALL,
-) {
-  let retBuildingId = INVALID_BUILDING_ID;
-  let buildingX = 0;
-  let buildingY = 0;
-  let buildingZ = 0;
-  let buildingDistance = 0;
-  for (let b = 0; b < BUILDING_DATA_SIZE; b++) {
-    buildingX = g_BuildingData.get(b).x;
-    buildingY = g_BuildingData.get(b).y;
-    buildingZ = g_BuildingData.get(b).z;
-    buildingDistance = getDistanceBetweenPoints(
-      searchX,
-      searchY,
-      searchZ,
-      buildingX,
-      buildingY,
-      buildingZ,
-    );
-
-    if (
-      (incMode === BUILDING_INC_MODE.ALL ||
-        (incMode === BUILDING_INC_MODE.REMOVED && g_BuildingData.get(b).isRemoved) ||
-        (incMode === BUILDING_INC_MODE.EXISTING && !g_BuildingData.get(b).isRemoved)) &&
-      (minDistance === 0.0 || buildingDistance > minDistance) &&
-      (retBuildingId === INVALID_BUILDING_ID || buildingDistance < retDistance)
-    ) {
-      retBuildingId = b;
-      retDistance = buildingDistance;
-    }
-  }
-
-  return { retBuildingId, retDistance };
-}
-
 export function findBuildings(
   result: number[],
   resultSize: number,

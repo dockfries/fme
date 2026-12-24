@@ -1,5 +1,6 @@
 import { INVALID_MAP_ID } from "@/constants";
 import { g_MapDB } from "@/sqlite";
+import { normalizeMapName } from "@/utils/map";
 
 export function createMapID(mapName: string) {
   const g_QueryString = "INSERT INTO maps (name) VALUES (?)";
@@ -9,10 +10,6 @@ export function createMapID(mapName: string) {
 export function destroyMapID(mapId: number) {
   const g_QueryString = "DELETE FROM maps WHERE mapid = ?";
   g_MapDB.prepare(g_QueryString).run(mapId);
-}
-
-function normalizeMapName(mapName: string) {
-  return mapName.normalize("NFC").toLowerCase();
 }
 
 export function getMapID(mapName: string) {

@@ -11,9 +11,11 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "target": "esnext",
     "types": ["node", "@infernus/types"]
   },
   "exclude": ["node_modules"],
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }

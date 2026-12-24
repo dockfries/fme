@@ -20,6 +20,10 @@ export function isValidMapName(mapName: string) {
   return true;
 }
 
+export function normalizeMapName(mapName: string) {
+  return mapName.normalize("NFC").toLowerCase();
+}
+
 export interface ParseResult {
   varName: string | null;
   funcName: string | null;

@@ -1,9 +1,13 @@
-import { Dialog, IDialog, IDialogResCommon, Player } from "@infernus/core";
+import { logger } from "@/logger";
+import { Dialog, DialogException, IDialog, IDialogResCommon, Player } from "@infernus/core";
 
 export async function showDialog(player: Player, dialog: IDialog): Promise<IDialogResCommon> {
   try {
     return await new Dialog(dialog).show(player);
-  } catch {
+  } catch (error) {
+    if (!(error instanceof DialogException)) {
+      logger.error(error);
+    }
     return { buffer: [], inputText: "", response: 0, listItem: -1 };
   }
 }

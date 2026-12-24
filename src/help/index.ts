@@ -1,7 +1,14 @@
 import { RGBA_WHITE } from "@/constants";
 import { g_PlayerData } from "@/player";
 import { hidePlayerTextDrawMode, showPlayerTextDrawMode, TD_MODE } from "@/tdMode";
-import { GameMode, InvalidEnum, Player, TextDraw, TextDrawEvent } from "@infernus/core";
+import {
+  GameMode,
+  InvalidEnum,
+  Player,
+  PlayerEvent,
+  TextDraw,
+  TextDrawEvent,
+} from "@infernus/core";
 
 export enum HELP_KEYBIND {
   OFFEDIT_ADD,
@@ -72,6 +79,8 @@ export const g_HelpGTD: IHelpGtd = {
   creditC: Array.from({ length: HELP_CREDIT.MAX }, () => null),
   creditR: Array.from({ length: HELP_CREDIT.MAX }, () => null),
 };
+
+const g_HelpPlayerHighlight = new Map<number, TextDraw>();
 
 GameMode.onInit(({ next }) => {
   createGenericHelpWindow();
@@ -242,7 +251,7 @@ export function createGenericHelpWindow() {
     .setOutline(1)
     .setProportional(true)
     .useBox(true)
-    .setBoxColors(-206)
+    .setBoxColors(0x00000064)
     .setTextSize(10.0, 30.0)
     .setSelectable(true);
 
@@ -526,6 +535,13 @@ export function createGenericHelpWindow() {
 }
 
 export function destroyGenericHelpWindow() {
+  g_HelpPlayerHighlight.forEach((highlight) => {
+    if (highlight.isValid()) {
+      highlight.destroy();
+    }
+  });
+  g_HelpPlayerHighlight.clear();
+
   Object.entries(g_HelpGTD).forEach((item) => {
     const [key, gtd] = item as unknown as [keyof IHelpGtd, (typeof g_HelpGTD)[keyof IHelpGtd]];
     if (Array.isArray(gtd)) {
@@ -544,32 +560,70 @@ export function destroyGenericHelpWindow() {
   });
 }
 
-export function showHelpWindow(player: Player) {
-  g_HelpGTD.infoTab?.setBoxColors(0x00000064);
-  g_HelpGTD.keyBindTab?.setBoxColors(0x00000064);
-  g_HelpGTD.creditTab?.setBoxColors(0x00000064);
+function destroyHelpPlayerHighlight(playerId: number) {
+  const highlight = g_HelpPlayerHighlight.get(playerId);
+  if (highlight?.isValid()) {
+    highlight.destroy();
+  }
+  g_HelpPlayerHighlight.delete(playerId);
+}
 
+function showHelpPlayerHighlight(player: Player) {
+  destroyHelpPlayerHighlight(player.id);
+
+  let x: number;
+  let text: string;
   switch (g_PlayerData.get(player.id).tdMode) {
     case TD_MODE.HELP_INFO: {
-      g_HelpGTD.infoTab?.setBoxColors(0xffffff64);
+      x = 351.0;
+      text = "Info";
       break;
     }
     case TD_MODE.HELP_KEYBIND: {
-      g_HelpGTD.keyBindTab?.setBoxColors(0xffffff64);
+      x = 384.0;
+      text = "Keys";
       break;
     }
     case TD_MODE.HELP_CREDIT: {
-      g_HelpGTD.creditTab?.setBoxColors(0xffffff64);
+      x = 417.0;
+      text = "Credits";
       break;
+    }
+    default: {
+      return;
     }
   }
 
+  const highlight = new TextDraw({ x, y: 40.0, text }, player)
+    .create()
+    .setAlignment(2)
+    .setBackgroundColors(255)
+    .setFont(1)
+    .setLetterSize(0.2, 1.0)
+    .setColor(RGBA_WHITE)
+    .setOutline(1)
+    .setProportional(true)
+    .useBox(true)
+    .setBoxColors(0xffffff64)
+    .setTextSize(10.0, 30.0)
+    .setSelectable(false);
+  highlight.show(player);
+  g_HelpPlayerHighlight.set(player.id, highlight);
+}
+
+PlayerEvent.onDisconnect(({ player, next }) => {
+  destroyHelpPlayerHighlight(player.id);
+  return next();
+});
+
+export function showHelpWindow(player: Player) {
   g_HelpGTD.bg?.show(player);
   g_HelpGTD.close?.show(player);
   g_HelpGTD.caption?.show(player);
   g_HelpGTD.infoTab?.show(player);
   g_HelpGTD.keyBindTab?.show(player);
   g_HelpGTD.creditTab?.show(player);
+  showHelpPlayerHighlight(player);
 
   switch (g_PlayerData.get(player.id).tdMode) {
     case TD_MODE.HELP_INFO: {
@@ -599,6 +653,7 @@ export function showHelpWindow(player: Player) {
 }
 
 export function hideHelpWindow(player: Player) {
+  destroyHelpPlayerHighlight(player.id);
   Object.values(g_HelpGTD).forEach((gtd: IHelpGtd[keyof IHelpGtd]) => {
     if (Array.isArray(gtd)) {
       gtd.forEach((_gtd) => {
