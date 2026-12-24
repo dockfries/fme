@@ -1,3 +1,6 @@
 minimumReleaseAge: 0
 allowBuilds:
   better-sqlite3: true
+overrides:
+  # Use tsrs-lint for Oxlint's type-aware backend instead of oxlint-tsgolint.
+  "oxlint>oxlint-tsgolint": "-"
