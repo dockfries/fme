@@ -21,14 +21,16 @@ export function hook_CreateVehicle(
   respawnDelay: number,
   addSiren = false,
 ) {
+  const color1Value = rgba(color1);
+  const color2Value = rgba(color2);
   const vehicleId = orig_CreateVehicle(
     vehicleType,
     x,
     y,
     z,
     rotation,
-    color1,
-    color2,
+    color1Value,
+    color2Value,
     respawnDelay,
     addSiren,
   );
@@ -38,8 +40,8 @@ export function hook_CreateVehicle(
       g_VehicleData.get(vehicleId - 1).comment = g_CommentString;
     }
 
-    g_VehicleData.get(vehicleId - 1).color1 = rgba(color1);
-    g_VehicleData.get(vehicleId - 1).color2 = rgba(color2);
+    g_VehicleData.get(vehicleId - 1).color1 = color1Value;
+    g_VehicleData.get(vehicleId - 1).color2 = color2Value;
     g_VehicleData.get(vehicleId - 1).paintJob = INVALID_PAINTJOB_ID;
   }
   return vehicleId;
