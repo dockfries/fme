@@ -396,7 +396,14 @@ export function destroyTextureCategory(categoryId: number) {
 }
 
 export function renameModelCategory(categoryId: number, newName: string) {
-  if (!isModelCategoryIDCreated(categoryId) || isModelCategoryNameCreated(newName)) {
+  const current = getModelCategoryName(categoryId);
+  if (!current.categoryFound) {
+    return false;
+  }
+  if (current.name.toLocaleLowerCase() === newName.toLocaleLowerCase()) {
+    return true;
+  }
+  if (isModelCategoryNameCreated(newName)) {
     return false;
   }
   const g_QueryString = "UPDATE model_category_data SET name = ? WHERE categoryid = ?";
@@ -405,7 +412,14 @@ export function renameModelCategory(categoryId: number, newName: string) {
 }
 
 export function renameVehicleCategory(categoryId: number, newName: string) {
-  if (!isVehicleCategoryIDCreated(categoryId) || isVehicleCategoryNameCreated(newName)) {
+  const current = getVehicleCategoryName(categoryId);
+  if (!current.categoryFound) {
+    return false;
+  }
+  if (current.name.toLocaleLowerCase() === newName.toLocaleLowerCase()) {
+    return true;
+  }
+  if (isVehicleCategoryNameCreated(newName)) {
     return false;
   }
   const g_QueryString = "UPDATE veh_category_data SET name = ? WHERE categoryid = ?";
@@ -414,7 +428,14 @@ export function renameVehicleCategory(categoryId: number, newName: string) {
 }
 
 export function renameSkinCategory(categoryId: number, newName: string) {
-  if (!isSkinCategoryIDCreated(categoryId) || isSkinCategoryNameCreated(newName)) {
+  const current = getSkinCategoryName(categoryId);
+  if (!current.categoryFound) {
+    return false;
+  }
+  if (current.name.toLocaleLowerCase() === newName.toLocaleLowerCase()) {
+    return true;
+  }
+  if (isSkinCategoryNameCreated(newName)) {
     return false;
   }
   const g_QueryString = "UPDATE skin_category_data SET name = ? WHERE categoryid = ?";
@@ -423,7 +444,14 @@ export function renameSkinCategory(categoryId: number, newName: string) {
 }
 
 export function renameTextureCategory(categoryId: number, newName: string) {
-  if (!isTextureCategoryIDCreated(categoryId) || isTextureCategoryNameCreated(newName)) {
+  const current = getTextureCategoryName(categoryId);
+  if (!current.categoryFound) {
+    return false;
+  }
+  if (current.name.toLocaleLowerCase() === newName.toLocaleLowerCase()) {
+    return true;
+  }
+  if (isTextureCategoryNameCreated(newName)) {
     return false;
   }
   const g_QueryString = "UPDATE texture_category_data SET name = ? WHERE categoryid = ?";

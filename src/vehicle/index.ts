@@ -647,6 +647,7 @@ export function copyVehicle(copyVehicleId: number, a: number) {
   const copyVeh = Vehicle.getInstance(copyVehicleId)!;
   const { x, y, z } = copyVeh.getPos();
   const copyPaintJob = g_VehicleData.get(copyVehicleId - 1).paintJob;
+  const actualColors = copyVeh.getColors();
 
   try {
     const pasteVehicle = new Vehicle({
@@ -656,8 +657,12 @@ export function copyVehicle(copyVehicleId: number, a: number) {
       z,
       zAngle: a,
       color: [
-        g_VehicleData.get(copyVehicleId - 1).color1,
-        g_VehicleData.get(copyVehicleId - 1).color2,
+        g_VehicleData.get(copyVehicleId - 1).color1 === INVALID_COLOR_ID
+          ? actualColors.color1
+          : g_VehicleData.get(copyVehicleId - 1).color1,
+        g_VehicleData.get(copyVehicleId - 1).color2 === INVALID_COLOR_ID
+          ? actualColors.color2
+          : g_VehicleData.get(copyVehicleId - 1).color2,
       ],
       respawnDelay: -1,
     });
@@ -732,27 +737,26 @@ export function copyVehicleAttachments(fromVehicleId: number, toVehicleId: numbe
     return 0;
   }
 
-  ObjectMp.getInstances().forEach((o) => {
-    if (!o.isValid()) {
-      return;
-    }
+  let success = true;
+  const attachmentIds = ObjectMp.getInstances()
+    .filter((o) => o.isValid() && getObjectAttachVehicle(o.id) === fromVehicleId)
+    .map((o) => o.id);
 
-    if (getObjectAttachVehicle(o.id) !== fromVehicleId) {
-      return;
-    }
-
-    const pasteObjectId = copyObject(o.id, false);
-
+  for (const attachmentId of attachmentIds) {
+    const pasteObjectId = copyObject(attachmentId, false);
     if (pasteObjectId === InvalidEnum.OBJECT_ID) {
-      return 0;
+      success = false;
+      continue;
     }
 
-    if (migrateObjectAttachData(o.id, pasteObjectId, toVehicleId)) {
-      applyObjectAttachData(pasteObjectId);
+    if (!migrateObjectAttachData(attachmentId, pasteObjectId, toVehicleId)) {
+      success = false;
+      continue;
     }
-  });
+    applyObjectAttachData(pasteObjectId);
+  }
 
-  return 1;
+  return success ? 1 : 0;
 }
 
 export function transferVehicleAttachments(fromVehicleId: number, toVehicleId: number) {

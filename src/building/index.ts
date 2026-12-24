@@ -238,32 +238,27 @@ export function findBuildings(
 ) {
   let rowsFound = 0;
   let rowsAdded = 0;
-  let minDistance = 0;
+  const candidates: { buildingId: number; distance: number }[] = [];
 
   for (let b = 0; b < BUILDING_DATA_SIZE; b++) {
-    const { retBuildingId, retDistance } = getNearestBuilding(
-      x,
-      y,
-      z,
-      minDistance,
-      minDistance,
-      incMode,
-    );
-    minDistance = retDistance;
-
-    if (retBuildingId === INVALID_BUILDING_ID) {
-      break;
-    }
-
-    if (rowsFound++ < offset) {
+    if (
+      incMode !== BUILDING_INC_MODE.ALL &&
+      !(incMode === BUILDING_INC_MODE.REMOVED && g_BuildingData.get(b).isRemoved) &&
+      !(incMode === BUILDING_INC_MODE.EXISTING && !g_BuildingData.get(b).isRemoved)
+    ) {
       continue;
     }
+    const building = g_BuildingData.get(b);
+    candidates.push({
+      buildingId: b,
+      distance: getDistanceBetweenPoints(x, y, z, building.x, building.y, building.z),
+    });
+  }
 
-    if (rowsAdded >= resultSize) {
-      break;
-    }
-
-    result[rowsAdded++] = retBuildingId;
+  candidates.sort((a, b) => a.distance - b.distance || a.buildingId - b.buildingId);
+  for (let i = 0; i < candidates.length && rowsAdded < resultSize; i++) {
+    if (rowsFound++ < offset) continue;
+    result[rowsAdded++] = candidates[i].buildingId;
   }
 
   return rowsAdded;

@@ -27,6 +27,8 @@ export function getSkinName(skinId: number) {
   return g_SkinNameCache[skinId] || null;
 }
 
+const VALID_SKIN_IDS = Array.from({ length: MAX_SKINS }, (_, skinId) => skinId).filter(isValidSkin);
+
 export function findSkins(
   result: number[],
   resultSize: number,
@@ -44,15 +46,15 @@ export function findSkins(
 
   if (categoryId === INVALID_CATEGORY_ID) {
     if (!search.trim().length) {
-      for (let skinId = offset; skinId < MAX_SKINS; skinId++) {
+      for (let index = offset; index < VALID_SKIN_IDS.length; index++) {
         if (rowsAdded >= resultSize) {
           break;
         }
 
-        result[rowsAdded++] = skinId;
+        result[rowsAdded++] = VALID_SKIN_IDS[index];
       }
 
-      maxOffset = MAX_SKINS - 1;
+      maxOffset = VALID_SKIN_IDS.length - 1;
 
       return { rowsAdded, maxOffset };
     } else {
