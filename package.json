@@ -24,7 +24,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@infernus/core": "^0.16.3",
+    "@infernus/core": "^0.16.4",
     "better-sqlite3": "12.11.1",
     "winston": "^3.19.0"
   },
